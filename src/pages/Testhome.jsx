@@ -197,3 +197,248 @@ function SocialButton({ href, children }) {
     </a>
   );
 }
+
+// import React from 'react';
+// import { Sparkles, LayoutGrid, Zap } from 'lucide-react';
+
+// export default function FeaturesSection() {
+//   return (
+//     <section className="w-full bg-[#fcfcfd] min-h-screen py-20 px-6 font-sans">
+//       <div className="max-w-6xl mx-auto">
+        
+//         {/* Top Header Section */}
+//         <div className="max-w-2xl mb-16">
+//           <h2 className="text-4xl md:text-5xl font-bold tracking-tight text-slate-900 leading-[1.15]">
+//             Empower your design: <br />
+//             explore <span className="bg-gradient-to-r from-blue-500 via-purple-500 to-orange-400 bg-clip-text text-transparent">all-in-one</span> platform.
+//           </h2>
+//           <p className="mt-4 text-slate-500 text-sm md:text-base leading-relaxed">
+//             All-in-one AI wireframing platform. Generating interfaces smartly, accelerating product development workflows.
+//           </p>
+          
+//           {/* Action Buttons */}
+//           <div className="mt-8 flex items-center gap-3">
+//             <button className="px-6 py-3 rounded-full bg-slate-900 text-white text-sm font-medium hover:bg-slate-800 transition-colors shadow-sm">
+//               Try for free!
+//             </button>
+//             <button className="px-6 py-3 rounded-full bg-white border border-slate-200 text-slate-700 text-sm font-medium hover:bg-slate-50 transition-colors shadow-sm">
+//               View Demo
+//             </button>
+//           </div>
+//         </div>
+
+//         {/* Features Cards */}
+// <div className="relative mt-10">
+//   <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 items-end">
+
+//     {/* ================= Card 1 ================= */}
+
+//     <div className="group lg:translate-y-12 transition-all duration-500">
+
+//       <div className=" h-full overflow-hidden rounded-[32px] border border-[#ECECEC] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:-translate-y-3 hover:shadow-[0_30px_80px_rgba(0,0,0,0.08)] transition-all duration-500">
+
+//         {/* Top Area */}
+
+//         <div className="relative h-58 overflow-hidden rounded-t-[32px] bg-[#fafafa]">
+
+//           {/* Grid */}
+
+//           <div
+//             className="absolute inset-0 opacity-40"
+//             style={{
+//               backgroundImage:
+//                 "linear-gradient(#ECECEC 1px, transparent 1px),linear-gradient(90deg,#ECECEC 1px,transparent 1px)",
+//               backgroundSize: "22px 22px",
+//             }}
+//           />
+
+//           {/* Floating Squares */}
+
+//           <div className="absolute left-8 top-10 h-6 w-6 rounded-xl bg-pink-100" />
+//           <div className="absolute right-10 top-16 h-5 w-5 rounded-lg bg-orange-100" />
+//           <div className="absolute left-16 bottom-12 h-5 w-5 rounded-lg bg-purple-100" />
+//           <div className="absolute right-20 bottom-20 h-4 w-4 rounded-lg bg-cyan-100" />
+
+//           {/* Glow */}
+
+//           <div className="absolute left-1/2 top-1/2 h-44 w-44 -translate-x-1/2 -translate-y-1/2 rounded-full bg-pink-300/20 blur-3xl" />
+
+//           {/* Badge */}
+
+//           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+
+//             <div className="relative flex h-24 w-24 items-center justify-center rounded-[26px] bg-gradient-to-br from-orange-400 via-pink-500 to-fuchsia-500 shadow-[0_15px_40px_rgba(236,72,153,.35)]">
+
+//               <div className="absolute inset-1 rounded-[22px] bg-white/20 backdrop-blur-xl" />
+
+//               <Sparkles
+//                 size={34}
+//                 strokeWidth={2}
+//                 className="relative z-10 text-white"
+//               />
+
+//             </div>
+
+//           </div>
+
+//         </div>
+
+//         {/* Bottom */}
+
+//         <div className="border-t border-[#F2F2F2] bg-white px-8 py-7 text-center">
+
+//           <h3 className="text-xl font-semibold text-slate-900">
+//             Prompt → Wireframe
+//           </h3>
+
+//           <p className="mx-auto mt-4 max-w-xs text-[15px] leading-7 text-slate-500">
+//             Transform natural language into responsive wireframes
+//             within seconds using advanced AI.
+//           </p>
+
+//         </div>
+
+//       </div>
+
+//     </div>
+
+
+
+//     {/* ================= Card 2 ================= */}
+
+//     <div className="group transition-all duration-500">
+
+//       <div className=" h-full overflow-hidden rounded-[32px] border border-[#ECECEC] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:-translate-y-3 hover:shadow-[0_30px_80px_rgba(0,0,0,0.08)] transition-all duration-500">
+
+//         {/* Top */}
+
+//         <div className="relative h-56 overflow-hidden rounded-t-[32px] bg-[#fafafa]">
+
+//           <div
+//             className="absolute inset-0 opacity-40"
+//             style={{
+//               backgroundImage:
+//                 "linear-gradient(#ECECEC 1px, transparent 1px),linear-gradient(90deg,#ECECEC 1px,transparent 1px)",
+//               backgroundSize: "22px 22px",
+//             }}
+//           />
+
+//           <div className="absolute top-12 right-12 h-6 w-6 rounded-xl bg-violet-100" />
+//           <div className="absolute bottom-12 left-12 h-6 w-6 rounded-xl bg-pink-100" />
+//           <div className="absolute left-20 top-24 h-5 w-5 rounded-lg bg-indigo-100" />
+//           <div className="absolute right-24 bottom-20 h-4 w-4 rounded-lg bg-cyan-100" />
+
+//           <div className="absolute left-1/2 top-1/2 h-48 w-48 -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-300/20 blur-3xl" />
+
+//           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+
+//             <div className="relative flex h-24 w-24 items-center justify-center rounded-[26px] bg-gradient-to-br from-violet-500 via-purple-500 to-indigo-600 shadow-[0_15px_40px_rgba(139,92,246,.35)]">
+
+//               <div className="absolute inset-1 rounded-[22px] bg-white/20 backdrop-blur-xl" />
+
+//               <LayoutGrid
+//                 size={34}
+//                 strokeWidth={2}
+//                 className="relative z-10 text-white"
+//               />
+
+//             </div>
+
+//           </div>
+
+//         </div>
+
+//         <div className="border-t border-[#F2F2F2] bg-white px-8 py-7 text-center">
+
+//           <h3 className="text-xl font-semibold text-slate-900">
+//             Interactive Prototype
+//           </h3>
+
+//           <p className="mx-auto mt-4 max-w-xs text-[15px] leading-7 text-slate-500">
+//             Preview responsive layouts instantly and validate
+//             user experience before development.
+//           </p>
+
+//         </div>
+
+//       </div>
+
+//     </div>
+
+//                {/* ================= Card 3 ================= */}
+
+//     <div className="group lg:-translate-y-12 transition-all duration-500">
+
+//       <div className="overflow-hidden rounded-[32px] border border-[#ECECEC] bg-white shadow-[0_20px_60px_rgba(0,0,0,0.06)] hover:-translate-y-3 hover:shadow-[0_30px_80px_rgba(0,0,0,0.08)] transition-all duration-500">
+
+//         {/* Top Area */}
+
+//         <div className="relative h-[14rem] overflow-hidden rounded-t-[32px] bg-[#fafafa]">
+
+//           {/* Grid */}
+
+//           <div
+//             className="absolute inset-0 opacity-40"
+//             style={{
+//               backgroundImage:
+//                 "linear-gradient(#ECECEC 1px, transparent 1px),linear-gradient(90deg,#ECECEC 1px,transparent 1px)",
+//               backgroundSize: "22px 22px",
+//             }}
+//           />
+
+//           {/* Floating Squares */}
+
+//           <div className="absolute left-10 top-14 h-6 w-6 rounded-xl bg-cyan-100" />
+//           <div className="absolute right-12 top-10 h-5 w-5 rounded-lg bg-blue-100" />
+//           <div className="absolute left-16 bottom-20 h-5 w-5 rounded-lg bg-violet-100" />
+//           <div className="absolute right-20 bottom-10 h-6 w-6 rounded-xl bg-sky-100" />
+
+//           {/* Glow */}
+
+//           <div className="absolute left-1/2 top-1/2 h-52 w-52 -translate-x-1/2 -translate-y-1/2 rounded-full bg-cyan-300/20 blur-3xl" />
+
+//           {/* Badge */}
+
+//           <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+
+//             <div className="relative flex h-24 w-24 items-center justify-center rounded-[26px] bg-gradient-to-br from-sky-400 via-cyan-500 to-blue-600 shadow-[0_15px_40px_rgba(6,182,212,.35)]">
+
+//               <div className="absolute inset-1 rounded-[22px] bg-white/20 backdrop-blur-xl" />
+
+//               <Zap
+//                 size={34}
+//                 strokeWidth={2}
+//                 className="relative z-10 text-white"
+//               />
+
+//             </div>
+
+//           </div>
+
+//         </div>
+
+//         {/* Bottom */}
+
+//         <div className="border-t border-[#F2F2F2] bg-white px-8 py-7 text-center">
+
+//           <h3 className="text-xl font-semibold text-slate-900">
+//             Export → React Code
+//           </h3>
+
+//           <p className="mx-auto mt-4 max-w-xs text-[15px] leading-7 text-slate-500">
+//             Export production-ready React, Tailwind CSS and HTML
+//             with clean components and developer-friendly code.
+//           </p>
+
+//         </div>
+
+//       </div>
+
+//     </div>
+
+//   </div>
+// </div>
+// </div>
+//     </section>
+//   );
+// }

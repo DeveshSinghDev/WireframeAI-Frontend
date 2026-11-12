@@ -9,8 +9,12 @@ import Termofuse from "./pages/Termofuse";
 import Privacy from "./pages/Privacy"
 import Console from './pages/Console';
 import ForgotP from "./pages/ForgotP";
+<<<<<<< Updated upstream
 import ResetPassword from "./pages/ResetPassword";
 import Pricing from "./components/Pricing";
+=======
+import Pricing from "./pages/Pricing";
+>>>>>>> Stashed changes
 import Tryit from "./components/Tryit";
 import Test from "./pages/Testhome";
 import Demo from "./pages/Viewdemo";
