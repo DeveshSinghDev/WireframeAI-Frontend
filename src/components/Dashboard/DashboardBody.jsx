@@ -1,9 +1,12 @@
-import { useState, useMemo } from "react"
+import { useState, useMemo, useEffect } from "react"
 import { motion, AnimatePresence } from "motion/react"
 import { Plus, Sparkles } from "lucide-react"
 import WorkspaceCard from "./WorkspaceCard"
 import CreateWorkspaceModal from "./CreateWorkspaceModal"
 import useAuth from "../../context/Hooks/AuthHook"
+import userService from "../../services/backend/user.service"
+import { AxiosError } from "axios"
+import { useToast } from "../Toast"
 
 
 const subtitles = [
@@ -22,10 +25,11 @@ const dummyWorkspaces = [
 ]
 
 const DashboardBody = () => {
-  const {user} = useAuth()
-  const [workspaces, setWorkspaces] = useState(dummyWorkspaces)
+  const { user } = useAuth()
+  const [workspaces, setWorkspaces] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const { showToast } = useToast()
   const subtitle = useMemo(() => subtitles[Math.floor(Math.random() * subtitles.length)], [])
 
   const handleDelete = (id) => {
@@ -46,6 +50,20 @@ const DashboardBody = () => {
   const handleOpen = (id) => {
     console.log("Opening workspace:", id)
   }
+  useEffect(() => {
+    const runFetch = async () => {
+      try {
+        const data = await userService.fetchWorkspaces()
+        console.log(data);
+        setWorkspaces(data.data)
+      } catch (error) {
+        if (error instanceof AxiosError) {
+          showToast(error.response.data.message, "error", "top-right");
+        }
+      }
+    }
+    runFetch()
+  }, [user, showToast])
 
   return (
     <div className="flex-1 h-screen overflow-y-auto">
