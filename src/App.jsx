@@ -50,10 +50,11 @@ function App() {
         <Route path="/Privacy" element={<Privacy />} />
 
         {/* Console  */}
-        <Route path="/console" element={<Protected><Console /></Protected>} />
+        <Route path="/w/:id/" element={<Protected><Console /></Protected>} />
 
         {/* Dashboard  */}
         <Route path="/dashboard" element={<Protected><DashboardPage /></Protected>} />
+
 
         {/* Forgot Password */}
         <Route path="/forgot-password" element={<ForgotP />} />
