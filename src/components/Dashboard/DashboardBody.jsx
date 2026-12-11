@@ -1,5 +1,4 @@
-import { useState, useMemo, useEffect } from "react"
-import { motion, AnimatePresence } from "motion/react"
+import { useState, useMemo, useEffect, useCallback } from "react"
 import { Plus, Sparkles } from "lucide-react"
 import WorkspaceCard from "./WorkspaceCard"
 import CreateWorkspaceModal from "./CreateWorkspaceModal"
@@ -7,6 +6,7 @@ import useAuth from "../../context/Hooks/AuthHook"
 import userService from "../../services/backend/user.service"
 import { AxiosError } from "axios"
 import { useToast } from "../Toast"
+import { useNavigate } from "react-router-dom"
 
 
 const subtitles = [
@@ -14,14 +14,6 @@ const subtitles = [
   "Your workspaces are ready to go",
   "Pick up where you left off",
   "Time to turn ideas into reality",
-  "Let's get those creative juices flowing",
-]
-
-const dummyWorkspaces = [
-  { id: 1, name: "Landing Page Redesign", description: "Modern landing page with hero, features, and pricing sections" },
-  { id: 2, name: "Dashboard UI", description: "Admin dashboard with charts and data tables" },
-  { id: 3, name: "E-commerce Store", description: "Product listing, cart, and checkout flow" },
-  { id: 4, name: "Blog Platform", description: "Responsive blog with markdown support and comments" },
 ]
 
 const DashboardBody = () => {
@@ -29,72 +21,137 @@ const DashboardBody = () => {
   const [workspaces, setWorkspaces] = useState([])
   const [showModal, setShowModal] = useState(false)
   const [deleteTarget, setDeleteTarget] = useState(null)
+  const [fetchError, setFetchError] = useState("")
+  const [fetching, setFetching] = useState(true)
+  const [creating, setCreating] = useState(false)
+  const [createError, setCreateError] = useState("")
   const { showToast } = useToast()
   const subtitle = useMemo(() => subtitles[Math.floor(Math.random() * subtitles.length)], [])
+  const Navigate = useNavigate()
 
-  const handleDelete = (id) => {
-    setWorkspaces((prev) => prev.filter((w) => w.id !== id))
-    setDeleteTarget(null)
+  const clearCreateError = useCallback(() => setCreateError(""), [])
+
+  const handleDelete = async (id) => {
+    try {
+      const data = await userService.deleteWorkspace(id)
+      showToast(data.message, "success", "top-right")
+      setWorkspaces((prev) => prev.filter((w) => w.id !== id))
+      setDeleteTarget(null)
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        const data = error.response.data
+        showToast(data.message, "error", "top-right")
+      }
+      else {
+        console.error(error);
+      }
+    }
+    finally {
+      setDeleteTarget(null)
+    }
   }
 
-  const handleCreate = ({ name, description }) => {
-    const newWorkspace = {
-      id: Date.now(),
-      name,
-      description,
+  const handleCreate = async ({ name, description }) => {
+    setCreating(true)
+    setCreateError("")
+    try {
+      const result = await userService.createWorkspace({ name, description })
+      const payload = result?.data ?? result
+      const created = Array.isArray(payload) ? payload[0] : payload
+      const workspace = created?.id ? created : { id: Date.now(), name, description }
+      setWorkspaces((prev) => [workspace, ...prev])
+      setShowModal(false)
+      return true
+    } catch (error) {
+      const message = error instanceof AxiosError
+        ? error.response?.data?.message
+        : null
+      setCreateError(message || "Workspace could not be created. Try again.")
+      return false
+    } finally {
+      setCreating(false)
     }
-    setWorkspaces((prev) => [newWorkspace, ...prev])
-    setShowModal(false)
   }
 
   const handleOpen = (id) => {
-    console.log("Opening workspace:", id)
+    Navigate(`/w/${id}`)
   }
-  useEffect(() => {
-    const runFetch = async () => {
-      try {
-        const data = await userService.fetchWorkspaces()
-        console.log(data);
-        setWorkspaces(data.data)
-      } catch (error) {
-        if (error instanceof AxiosError) {
-          showToast(error.response.data.message, "error", "top-right");
-        }
+
+  const runFetch = useCallback(async () => {
+    setFetching(true)
+    setFetchError("")
+    try {
+      const data = await userService.fetchWorkspaces()
+      setWorkspaces(data.data)
+    } catch (error) {
+      if (error instanceof AxiosError) {
+        showToast(error.response?.data?.message, "error", "top-right");
       }
+      setFetchError("Workspaces could not be loaded. Check the connection and try again.")
+    } finally {
+      setFetching(false)
     }
+  }, [showToast])
+
+  useEffect(() => {
     runFetch()
-  }, [user, showToast])
+  }, [user, runFetch])
+
+  useEffect(() => {
+    if (!deleteTarget) return
+    const onKey = (e) => {
+      if (e.key === "Escape") setDeleteTarget(null)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [deleteTarget])
 
   return (
-    <div className="flex-1 h-screen overflow-y-auto">
-      <div className="max-w-6xl mx-auto px-8 py-8">
-        {/* Header */}
-        <div className="mb-14 mt-6">
-          <div className="flex items-center gap-4 mb-3">
-            <h1 className="text-(--text) text-5xl font-bold tracking-tight">Good to see you, {user.name}</h1>
-            <Sparkles className="dark:invert text-(--text-muted)" size={32} />
+    <main className="dash-main">
+      <div className="dash-main__inner">
+        <header className="dash-head">
+          <div className="dash-head__text">
+            <h1 className="dash-greeting">Good to see you, {user.name}</h1>
+            <p className="dash-subtitle">{subtitle}</p>
           </div>
-          <p className="text-(--text-muted) text-lg">{subtitle}</p>
-        </div>
+          <Sparkles className="dash-head__mark" size={20} aria-hidden="true" />
+        </header>
 
-        {/* Workspaces Header */}
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-(--text) text-xl font-semibold">Workspaces</h2>
-          <motion.button
-            onClick={() => setShowModal(true)}
-            whileHover={{ scale: 1.05 }}
-            whileTap={{ scale: 0.95 }}
-            className="flex items-center gap-2 bg-blue-500 text-white px-5 py-2.5 rounded-xl shadow-(--shadow-btn) cursor-pointer hover:bg-blue-600 transition-all text-sm font-medium"
-          >
-            <Plus size={18} />
-            New Workspace
-          </motion.button>
-        </div>
+        <section className="ws-section" aria-labelledby="workspaces-title">
+          <div className="ws-section__head">
+            <h2 className="ws-title" id="workspaces-title">Workspaces</h2>
+            <button
+              type="button"
+              onClick={() => setShowModal(true)}
+              className="btn btn--primary btn--compact"
+              aria-label="New workspace"
+            >
+              <Plus size={16} aria-hidden="true" />
+              New
+            </button>
+          </div>
 
-        {/* Workspaces Grid */}
-        {workspaces.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
-            <AnimatePresence>
+          {fetchError && (
+            <div className="dash-error" role="status">
+              <span>{fetchError}</span>
+              <button type="button" className="btn btn--quiet" onClick={runFetch}>Try again</button>
+            </div>
+          )}
+
+          {fetching ? (
+            <div className="skeleton-list" role="status" aria-label="Loading workspaces…">
+              {[1, 2, 3].map((row) => (
+                <div className="skeleton-row" key={row}>
+                  <span className="skeleton-cap" />
+                  <span>
+                    <span className="skeleton-line" />
+                    <span className="skeleton-line" />
+                  </span>
+                </div>
+              ))}
+            </div>
+          ) : workspaces.length > 0 ? (
+            <div className="ws-list">
               {workspaces.map((workspace) => (
                 <WorkspaceCard
                   key={workspace.id}
@@ -103,78 +160,75 @@ const DashboardBody = () => {
                   onOpen={handleOpen}
                 />
               ))}
-            </AnimatePresence>
-          </div>
-        ) : (
-          <div className="flex flex-col items-center justify-center py-20 text-center">
-            <div className="bg-(--bg) dark:border-t dark:border-(--highlight) rounded-full p-6 shadow-(--shadow-btn) mb-4">
-              <Plus className="dark:invert" size={32} />
             </div>
-            <h3 className="text-(--text) text-lg font-medium mb-1">No workspaces yet</h3>
-            <p className="text-(--text-muted) text-sm mb-6">Create your first workspace to get started</p>
-            <motion.button
-              onClick={() => setShowModal(true)}
-              whileHover={{ scale: 1.05 }}
-              whileTap={{ scale: 0.95 }}
-              className="flex items-center gap-2 bg-blue-500 text-white px-6 py-3 rounded-xl shadow-(--shadow-btn) cursor-pointer hover:bg-blue-600 transition-all text-sm font-medium"
-            >
-              <Plus size={18} />
-              Create Workspace
-            </motion.button>
-          </div>
-        )}
+          ) : fetchError ? null : (
+            <div className="empty-state">
+              <span className="empty-state__cap" aria-hidden="true">
+                <Plus size={20} />
+              </span>
+              <h3 className="empty-state__title">No workspaces yet</h3>
+              <p className="empty-state__line">Create your first workspace to get started</p>
+              <button
+                type="button"
+                onClick={() => setShowModal(true)}
+                className="btn btn--primary"
+              >
+                <Plus size={18} aria-hidden="true" />
+                Create Workspace
+              </button>
+            </div>
+          )}
+        </section>
       </div>
 
       <CreateWorkspaceModal
         isOpen={showModal}
         onClose={() => setShowModal(false)}
         onCreate={handleCreate}
+        submitting={creating}
+        error={createError}
+        onClearError={clearCreateError}
       />
 
-      <AnimatePresence>
-        {deleteTarget && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm"
-            onClick={() => setDeleteTarget(null)}
+      {deleteTarget && (
+        <div
+          className="overlay"
+          onClick={() => setDeleteTarget(null)}
+        >
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="delete-title"
+            className="panel panel--confirm"
+            onClick={(e) => e.stopPropagation()}
           >
-            <motion.div
-              initial={{ opacity: 0, scale: 0.95, y: 20 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.95, y: 20 }}
-              transition={{ type: "spring", stiffness: 300, damping: 30 }}
-              onClick={(e) => e.stopPropagation()}
-              className="bg-(--bg-dark) border border-(--border) rounded-2xl p-6 w-full max-w-sm shadow-2xl"
-            >
-              <h3 className="text-(--text) text-lg font-semibold mb-2">Delete workspace?</h3>
-              <p className="text-(--text-muted) text-sm mb-6">
-                This will permanently delete this workspace and all its contents.
-              </p>
-              <div className="flex gap-3">
-                <motion.button
-                  onClick={() => setDeleteTarget(null)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex-1 py-2.5 rounded-xl bg-(--bg) dark:border-t dark:border-(--highlight) text-(--text) shadow-(--shadow-btn) cursor-pointer hover:brightness-95 dark:hover:brightness-125 transition-all text-sm"
-                >
-                  Cancel
-                </motion.button>
-                <motion.button
-                  onClick={() => handleDelete(deleteTarget)}
-                  whileHover={{ scale: 1.02 }}
-                  whileTap={{ scale: 0.98 }}
-                  className="flex-1 py-2.5 rounded-xl bg-red-500 text-white shadow-(--shadow-btn) cursor-pointer hover:bg-red-600 transition-all text-sm"
-                >
-                  Delete
-                </motion.button>
-              </div>
-            </motion.div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
+            <div className="panel__head">
+              <h3 className="panel__title" id="delete-title">Delete workspace?</h3>
+            </div>
+            <p className="panel__line">
+              This will permanently delete this workspace and all its contents.
+            </p>
+            <div className="panel__actions">
+              <button
+                type="button"
+                onClick={() => setDeleteTarget(null)}
+                className="btn btn--quiet"
+                autoFocus
+              >
+                Cancel
+              </button>
+              <button
+                type="button"
+                onClick={() => handleDelete(deleteTarget)}
+                className="btn btn--danger"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </main>
   )
 }
 

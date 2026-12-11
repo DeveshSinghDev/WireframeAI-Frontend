@@ -77,6 +77,33 @@
   "prompt": "redesign the home page using the ribbon theme",
   "sweep": "sloplint: 0 FAIL, 0 REFLEX, 0 NOTE; 1 kept WARN (Testimonial not compared); kept links 20/20, fields 1/1, handlers 1/1, headings 5/18, figures 4/5",
   "date": "2026-10-31",
-  "followup": "Expanded hero and pricing spacing; removed the video time label and kept loop playback; rebuilt Process as an interactive sketch/describe/generate/ship stage; added the FAQ export answer."
- }
+   "followup": "Expanded hero and pricing spacing; removed the video time label and kept loop playback; rebuilt Process as an interactive sketch/describe/generate/ship stage; added the FAQ export answer."
+  },
+  {
+   "mode": "redesign",
+   "depth": "full",
+   "scope": "app",
+   "theme": "ribbon",
+   "shape": "app-screen",
+   "axes": "240px rail beside a machined workspace index",
+   "hero": "none, app screen: greeting and section head above the index",
+   "nav": "wordmark rail with one destination and utilities at the foot",
+   "footer": "none, the index closes the screen",
+   "imagery": "none; Lucide icons and the workspace rows are the content",
+   "photos": [],
+   "entry": "Dashboard, sidebar, workspace list and create-workspace flow",
+   "fingerprint": "dashboard|rail+index|machined-rows|ribbon|warm-paper-toggle",
+   "sections": [
+    "Rail",
+    "Greeting",
+    "Workspace index",
+    "Create workspace",
+    "Delete confirm"
+   ],
+   "signature": "the workspace index as a machined Ribbon of rows, with the create action in the list head",
+   "waived": [],
+   "prompt": "redesign the dashboard page both the sidebar and the main dashboard body, keep the ribbon theme, add a light mode toggle and the create workspace flow",
+   "sweep": "sloplint clean: 0 FAIL, 0 REFLEX, 0 WARN; before 24 FAIL, 2 REFLEX -> now 0/0; kept 17/17 handlers, 2/4 headings (2 dropped on record); finish-review: subagent, 4 findings, 4 resolved; dark/light toggle, create modal, single-open row, Escape, Figtree + Instrument Sans verified at 1440; build passes; lint has 12 pre-existing errors outside this run",
+   "date": "2026-11-20"
+  }
 ]
