@@ -28,19 +28,16 @@ const Welcome = () => {
 }
 export default Welcome`
 
-let debugcounter = 0;
 
 const ConsoleBody = ({ theme }) => {
   const [leftwidth, setleftwidth] = useState(50)
   const [EditorValue, setEditorValue] = useState(DefaultEditorValue)
-  console.log(EditorValue);
   const [leftwindowMode, setleftwinndowMode] = useState(0)
-  const [isGenerating,setisGenerating] = useState(false)
-  const [isEditing,setisEditing] = useState(false)
+  const [isGenerating, setisGenerating] = useState(false)
+  const [isEditing, setisEditing] = useState(false)
   const WireframePrompt = useRef("");
   const EditPrompt = useRef("");
   const TLeditorRef = useRef(null) //the editor instance 
-  // console.log(debugcounter++)
   const iframe = useRef(null)
 
   const handleMouseDown = () => {
@@ -59,11 +56,11 @@ const ConsoleBody = ({ theme }) => {
     window.addEventListener("mousemove", handleMouseMove);
     window.addEventListener("mouseup", handleMouseUp);
     if (iframe.current) {
-      
+
       iframe.current.style.pointerEvents = "none"
     }
   };
-  function handleMonacoOnMount(editor){
+  function handleMonacoOnMount(editor) {
     //these are event listeners
     editor.onDidFocusEditorText(() => {
       TLeditorRef.current.blur()
@@ -82,9 +79,6 @@ const ConsoleBody = ({ theme }) => {
             <button className={`z-1 hover:cursor-pointer ${leftwindowMode == 1 ? "text-(--text)" : "text-(--text-muted)"}`} onClick={() => { setleftwinndowMode(1) }}>Wireframe</button>
             <motion.div animate={leftwindowMode == 0 ? { left: 4 } : { left: 85, width: "55%" }} className="absolute bg-(--bg-light) dark:border dark:border-(--border) dark:border-t dark:border-t-(--highlight) shadow-(--shadow-btn) top-1  h-[80%] w-[45%] rounded-full"></motion.div>
           </div>
-          <div className="absolute right-0">
-            <AIModelSelector />
-          </div>
         </div>
         <div className=" w-full h-full">
           <Preview iframe={iframe} EditPrompt={EditPrompt} setEditorValue={setEditorValue} EditorValue={EditorValue} isHidden={leftwindowMode == 1 ? true : false} isGenerating={isGenerating} setisGenerating={setisGenerating} />
@@ -94,14 +88,14 @@ const ConsoleBody = ({ theme }) => {
       {/* dragger  */}
       <div onMouseDown={(e) => { e.preventDefault(); handleMouseDown() }} className="h-screen w-2 cursor-col-resize hover:bg-blue-400"></div>
       <div className="bg-[#1E1E1E] h-screen rounded-3xl overflow-hidden flex-1 min-w-0 flex flex-col relative" >
-        {isGenerating && <EditorLoadingScreen/>}
+        {isGenerating && <EditorLoadingScreen />}
         <div className="py-5 px-6 flex gap-2 items-center">
           <div className="bg-(--bg-light) p-1 dark:border-t dark:border-(--highlight) rounded-md">
             <Code2 size={20} color="black" className="dark:invert" />
           </div>
           <h1 className=" text-white">Code editor</h1>
         </div>
-        <Editor onChange={(value) => { setEditorValue(value) }} onMount={(editor)=>{handleMonacoOnMount(editor)}}  value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
+        <Editor onChange={(value) => { setEditorValue(value) }} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
       </div>
     </div>
   )

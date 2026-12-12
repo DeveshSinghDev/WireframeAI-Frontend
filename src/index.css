@@ -19,9 +19,9 @@ html{
 
 .light {
 
-  --bg-dark: hsl(220 59% 90%);
-  --bg: hsl(220 100% 95%);
-  --bg-light: hsl(220 100% 100%);
+  --bg-dark: oklch(92.5% 0.01 82);
+  --bg: oklch(98.5% 0.01 82);
+  --bg-light: oklch(100% 0.01 82);
   --text: hsl(226 85% 7%);
   --text-muted: hsl(220 26% 31%);
   --highlight: hsl(220 100% 100%);
@@ -29,7 +29,7 @@ html{
 .dark{
    --bg-light: hsl(220 0% 20%);
   --bg: hsl(220 0% 10%);
-  --bg-dark: hsl(0, 0%, 0%);
+  --bg-dark: hsl(0, 0%, 5%);
   --text: hsl(226 85% 93%);
   --text-muted: hsl(220 26% 69%); 
 }

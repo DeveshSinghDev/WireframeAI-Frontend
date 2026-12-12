@@ -1,9 +1,9 @@
-import { useState } from "react"
-import { LayoutDashboard, Settings, Moon, Sun, HelpCircle, LogOut, ChevronUp, User } from "lucide-react"
-import { AnimatePresence, motion } from "framer-motion"
+import { useEffect, useState } from "react"
+import { LayoutDashboard, Settings, Moon, Sun, HelpCircle, LogOut, ChevronUp, User, Menu } from "lucide-react"
 import useAuth from "../../context/Hooks/AuthHook"
 import { LogOutReq } from "../../services/backend/auth"
 import { useNavigate } from "react-router-dom"
+import { AxiosError } from "axios"
 
 const navItems = [
   { icon: LayoutDashboard, label: "Dashboard", active: true },
@@ -12,106 +12,135 @@ const navItems = [
 const Sidebar = ({ theme, settheme }) => {
   const navigate = useNavigate()
   const [showUserMenu, setShowUserMenu] = useState(false)
-  const {user,setuser} = useAuth()
+  const [menuOpen, setMenuOpen] = useState(false)
+  const { user, setuser } = useAuth()
 
   const handleDarkmode = () => {
     theme == "dark" ? settheme("light") : settheme("dark")
   }
 
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => {
+      if (e.key === "Escape") setMenuOpen(false)
+    }
+    window.addEventListener("keydown", onKey)
+    return () => window.removeEventListener("keydown", onKey)
+  }, [menuOpen])
+
   async function handleLogout() {
     try {
       const data = await LogOutReq()
-      if(data.success){
+      if (data.success) {
         setuser(null)
         navigate('/')
       }
     } catch (error) {
-      const data = error.response?.data
-      data?console.log(data):null;
+      console.error(error);
     }
-    
   }
 
   return (
-    <div className="bg-(--bg) border-r border-(--border) flex flex-col w-60 h-screen">
-      {/* Header */}
-      <div className="px-5 py-4 border-b border-(--border)">
-        <h2 className="text-(--text) font-semibold text-sm tracking-wide">WireframeAI</h2>
-      </div>
-
-      {/* Navigation */}
-      <div className="flex-1 px-3 py-4 space-y-0.5">
-        {navItems.map((item) => (
-          <button
-            key={item.label}
-            className={`w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm transition-colors cursor-pointer
-              ${item.active
-                ? "bg-(--bg-light) text-(--text) font-medium"
-                : "text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text)"
-              }`}
-          >
-            <item.icon size={18} />
-            <span>{item.label}</span>
-          </button>
-        ))}
-      </div>
-
-      {/* Bottom */}
-      <div className="px-3 py-3 border-t border-(--border) space-y-0.5">
+    <aside className="dash-rail">
+      <div className="rail-head">
+        <span className="wordmark">WireframeAI</span>
         <button
-          onClick={handleDarkmode}
-          className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text) transition-colors cursor-pointer"
+          type="button"
+          className="icon-btn rail-toggle"
+          aria-expanded={menuOpen}
+          aria-controls="rail-drawer"
+          aria-label={menuOpen ? "Close menu" : "Open menu"}
+          onClick={() => setMenuOpen(!menuOpen)}
         >
-          {theme === "dark" ? <Sun size={18} /> : <Moon size={18} />}
-          <span>{theme === "dark" ? "Light mode" : "Dark mode"}</span>
+          <Menu size={18} aria-hidden="true" />
         </button>
-        <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text) transition-colors cursor-pointer">
-          <Settings size={18} />
-          <span>Settings</span>
-        </button>
-        <button className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text) transition-colors cursor-pointer">
-          <HelpCircle size={18} />
-          <span>Help</span>
-        </button>
+      </div>
 
-        {/* User */}
-        <div className="relative pt-2 mt-2 border-t border-(--border)">
+      {menuOpen && (
+        <button
+          type="button"
+          className="rail-scrim"
+          aria-label="Close menu"
+          onClick={() => setMenuOpen(false)}
+        />
+      )}
+
+      <div className="rail-drawer" id="rail-drawer" data-open={menuOpen}>
+        <nav className="rail-nav" aria-label="Main">
+          {navItems.map((item) => (
+            <button
+              type="button"
+              key={item.label}
+              aria-current={item.active ? "page" : undefined}
+              className={`rail-item${item.active ? " rail-item--active" : ""}`}
+              onClick={() => setMenuOpen(false)}
+            >
+              <item.icon size={18} aria-hidden="true" />
+              <span>{item.label}</span>
+            </button>
+          ))}
+        </nav>
+
+        <div className="rail-foot">
           <button
-            onClick={() => setShowUserMenu(!showUserMenu)}
-            className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text) transition-colors cursor-pointer"
+            type="button"
+            role="switch"
+            aria-checked={theme === "light"}
+            onClick={handleDarkmode}
+            className="rail-utility switch"
           >
-            <div className="w-7 h-7 rounded-md bg-(--bg-light) dark:border dark:border-(--border) flex items-center justify-center">
-              <User size={14} className="dark:invert" />
-            </div>
-            <span className="flex-1 text-left text-(--text)">{user.name}</span>
-            <ChevronUp size={14} className={`transition-transform ${showUserMenu ? "rotate-180" : ""}`} />
+            <span className="rail-utility__label">
+              {theme === "dark" ? "Light mode" : "Dark mode"}
+            </span>
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__knob" />
+            </span>
+          </button>
+          <button type="button" className="rail-utility">
+            <Settings size={18} aria-hidden="true" />
+            <span>Settings</span>
+          </button>
+          <button type="button" className="rail-utility">
+            <HelpCircle size={18} aria-hidden="true" />
+            <span>Help</span>
           </button>
 
-          <AnimatePresence>
+          <div className="rail-user">
+            <button
+              type="button"
+              aria-expanded={showUserMenu}
+              aria-haspopup="menu"
+              onClick={() => setShowUserMenu(!showUserMenu)}
+              className="rail-utility"
+            >
+              <span className="rail-avatar" aria-hidden="true">
+                <User size={14} />
+              </span>
+              <span className="rail-avatar__name">{user.name}</span>
+              <ChevronUp size={14} aria-hidden="true" />
+            </button>
+
             {showUserMenu && (
-              <motion.div
-                initial={{ opacity: 0, y: -4 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -4 }}
-                className="absolute bottom-full left-0 right-0 mb-1 rounded-lg dark:border dark:border-(--border) bg-(--bg) p-1 shadow-xl"
-              >
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-(--text-muted) hover:bg-(--bg-light)/50 hover:text-(--text) transition-colors cursor-pointer">
-                  <User size={16} />
+              <div className="user-popover" role="menu">
+                <button type="button" role="menuitem" className="rail-utility">
+                  <User size={16} aria-hidden="true" />
                   <span>Account</span>
                 </button>
-                <button className="w-full flex items-center gap-3 px-3 py-2 rounded-md text-sm text-red-400 
-                hover:bg-red-500/10 transition-colors cursor-pointer"
-                onClick={handleLogout}
+                <button
+                  type="button"
+                  role="menuitem"
+                  className="rail-utility rail-utility--danger"
+                  onClick={handleLogout}
                 >
-                  <LogOut size={16} />
+                  <LogOut size={16} aria-hidden="true" />
                   <span>Logout</span>
                 </button>
-              </motion.div>
+              </div>
             )}
-          </AnimatePresence>
+          </div>
         </div>
       </div>
-    </div>
+    </aside>
   )
 }
 

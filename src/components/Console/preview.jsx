@@ -4,10 +4,10 @@ import { motion } from "motion/react";
 import { useState } from "react";
 import { Edit } from "../../services/backend/generate";
 
-const Preview = ({ setEditorValue,EditorValue,isHidden ,iframe,isGenerating,setisGenerating}) => {
+const Preview = ({ setEditorValue, EditorValue, isHidden, iframe, isGenerating, setisGenerating }) => {
 
   return (
-    <div className={`w-full h-full ${isHidden?"hidden":"flex"} flex-col items-center justify-between px-10 py-5`}>
+    <div className={`w-full h-full ${isHidden ? "hidden" : "flex"} flex-col items-center justify-between px-10 py-5`}>
       <div className="w-full bg-amber-500 h-fit rounded-2xl my-10 overflow-hidden">
         <SandpackProvider
           options={{
@@ -23,8 +23,8 @@ const Preview = ({ setEditorValue,EditorValue,isHidden ,iframe,isGenerating,seti
           }}
           customSetup={{
             dependencies: {
-              "motion": "latest",
-              "lucide-react":"latest"
+              // "motion": "latest",
+              // "lucide-react": "latest"
             }
           }}
           style={{
@@ -33,34 +33,34 @@ const Preview = ({ setEditorValue,EditorValue,isHidden ,iframe,isGenerating,seti
         >
           <SandpackLayout className="h-full"
           >
-            <SandpackPreview className="h-full"  onLoad={()=>{iframe.current = document.querySelector('iframe')}} />
+            <SandpackPreview className="h-full" onLoad={() => { iframe.current = document.querySelector('iframe') }} />
           </SandpackLayout>
         </SandpackProvider>
       </div>
-      <GenerateInput Current_code={EditorValue} setEditorValue={setEditorValue} setisGenerating={setisGenerating} isGenerating={isGenerating}/>
+      <GenerateInput Current_code={EditorValue} setEditorValue={setEditorValue} setisGenerating={setisGenerating} isGenerating={isGenerating} />
     </div>
   )
 }
 
 
-const GenerateInput = ({Current_code,setEditorValue,isGenerating,setisGenerating}) => {
+const GenerateInput = ({ Current_code, setEditorValue, isGenerating, setisGenerating }) => {
   const [editDetails, setEditDetails] = useState("")
   //?sends Edit request to the server
   async function handleReqSendEdit() {
-    if(!editDetails || !Current_code){
+    if (!editDetails || !Current_code) {
       alert("Edit description or Code invalid")
       return
     }
     try {
       setisGenerating(true)
-      const data = await Edit(Current_code,editDetails)
+      const data = await Edit(Current_code, editDetails)
       setisGenerating(false)
       setEditorValue(data)
       setEditDetails("")
     } catch (error) {
-      console.log(error.response);
+      console.error(error.response);
     }
-    
+
   }
 
   return (
@@ -89,11 +89,11 @@ const GenerateInput = ({Current_code,setEditorValue,isGenerating,setisGenerating
         <input
           type="text"
           placeholder="Edit your component quickly..."
-          onChange={(e)=>{setEditDetails(e.target.value)}}
+          onChange={(e) => { setEditDetails(e.target.value) }}
           value={editDetails}
           className={`w-full bg-transparent text-white placeholder-gray-500 text-lg outline-none font-medium `}
         />
-        
+
         {/* Generate Button */}
         <motion.button
           onClick={handleReqSendEdit}
@@ -102,17 +102,17 @@ const GenerateInput = ({Current_code,setEditorValue,isGenerating,setisGenerating
           whileTap={{ scale: 0.95 }}
           className={`flex items-center justify-center w-12 h-12 bg-white/5 border border-white/10 rounded-lg hover:bg-white/10 transition-colors ${isGenerating ? "hover:cursor-not-allowed opacity-50" : "hover:cursor-pointer"}`}
         >
-          <svg 
-            width="20" 
-            height="20" 
-            viewBox="0 0 24 24" 
-            fill="none" 
-            stroke="white" 
-            strokeWidth="2" 
-            strokeLinecap="round" 
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="white"
+            strokeWidth="2"
+            strokeLinecap="round"
             strokeLinejoin="round"
           >
-            <path d="M5 12h14M12 5l7 7-7 7"/>
+            <path d="M5 12h14M12 5l7 7-7 7" />
           </svg>
         </motion.button>
       </div>

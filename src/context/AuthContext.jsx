@@ -15,7 +15,7 @@ const AuthProvider = ({ children }) => {
         const data = await FetchUserData()
         setuser(data.data);
       } catch (error) {
-        console.log(error);
+        console.error(error);
       }
       finally {
         setloading(false)
