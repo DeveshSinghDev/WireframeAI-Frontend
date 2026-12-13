@@ -1,6 +1,6 @@
 import { motion } from "motion/react"
 import { Editor } from "@monaco-editor/react"
-import { useRef, useState } from "react"
+import { useEffect, useRef, useState } from "react"
 import { Code, Code2 } from "lucide-react"
 import Preview from "./preview"
 import Wireframe from "./wireframe"
@@ -28,10 +28,15 @@ const Welcome = () => {
 }
 export default Welcome`
 
+const localCodeStorage = (workspaceId) => {
+  const code = localStorage.getItem(workspaceId)
+  return code ? code : DefaultEditorValue
+}
 
-const ConsoleBody = ({ theme }) => {
+
+const ConsoleBody = ({ theme, workspaceId }) => {
   const [leftwidth, setleftwidth] = useState(50)
-  const [EditorValue, setEditorValue] = useState(DefaultEditorValue)
+  const [EditorValue, setEditorValue] = useState(localCodeStorage(workspaceId))
   const [leftwindowMode, setleftwinndowMode] = useState(0)
   const [isGenerating, setisGenerating] = useState(false)
   const [isEditing, setisEditing] = useState(false)
@@ -70,6 +75,18 @@ const ConsoleBody = ({ theme }) => {
       TLeditorRef.current.focus()
     });
   }
+
+  let timer = useRef(null)
+  useEffect(() => {
+    if (timer.current) {
+      clearTimeout(timer.current);
+    }
+    timer.current = setTimeout(() => {
+      console.log("code saved");
+      localStorage.setItem(workspaceId, EditorValue)
+    }, 3000);
+  }, [EditorValue, workspaceId])
+
   return (
     <div className="flex items-center text-(--text)">
       <div className="bg-(--bg-dark) flex flex-col items-center min-w-0 h-screen" style={{ width: `${leftwidth}%` }}>
@@ -82,7 +99,7 @@ const ConsoleBody = ({ theme }) => {
         </div>
         <div className=" w-full h-full">
           <Preview iframe={iframe} EditPrompt={EditPrompt} setEditorValue={setEditorValue} EditorValue={EditorValue} isHidden={leftwindowMode == 1 ? true : false} isGenerating={isGenerating} setisGenerating={setisGenerating} />
-          <Wireframe WireframePrompt={WireframePrompt} setEditorValue={setEditorValue} isHidden={leftwindowMode == 1 ? false : true} TLeditorRef={TLeditorRef} isGenerating={isGenerating} setisGenerating={setisGenerating} />
+          <Wireframe WireframePrompt={WireframePrompt} setEditorValue={setEditorValue} isHidden={leftwindowMode == 1 ? false : true} TLeditorRef={TLeditorRef} isGenerating={isGenerating} setisGenerating={setisGenerating} setLeftWindowMode={setleftwinndowMode} />
         </div>
       </div>
       {/* dragger  */}
@@ -95,7 +112,7 @@ const ConsoleBody = ({ theme }) => {
           </div>
           <h1 className=" text-white">Code editor</h1>
         </div>
-        <Editor onChange={(value) => { setEditorValue(value) }} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
+        <Editor onChange={(value) => setEditorValue(value)} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
       </div>
     </div>
   )

@@ -8,7 +8,7 @@ let refreshing = null
 const refreshAccessToken = async () => {
   if (!refreshing) {
     refreshing = await axios.post("http://localhost:3000/auth/refresh", {}, { withCredentials: true })
-      .then(() => true).catch(() => false).finally(() => null);
+      .then(() => true).catch(() => false).finally(() => { refreshing = null });
   }
   return refreshing
 }

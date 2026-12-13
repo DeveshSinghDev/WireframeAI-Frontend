@@ -5,27 +5,30 @@ import { FileIcon, FilePlusCorner, FolderIcon, Send } from "lucide-react";
 import { useState } from "react"
 import { CgFileAdd } from "react-icons/cg";
 import { Generate } from "../../services/backend/generate";
-const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating }) => {
+const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating, setLeftWindowMode }) => {
   const [text, settext] = useState(WireframePrompt.current)
 
-  //? Sends genration request to the server
+  //? Sends generation request to the server
   async function handleGenerate() {
     const shapes = TLeditorRef.current.getCurrentPageShapeIds();
     if (shapes.size === 0) {
       alert("No shapes on the canvas")
       return
     }
+    setisGenerating(true)
     const { blob } = await TLeditorRef.current.toImage([...shapes], {
       format: "png",
       background: "true"
     })
 
     try {
-      setisGenerating(true)
       await Generate(blob, text, setEditorValue)
-      setisGenerating(false)
+      setLeftWindowMode(0)
     } catch (error) {
       console.error(error)
+    }
+    finally {
+      setisGenerating(false)
     }
   }
 

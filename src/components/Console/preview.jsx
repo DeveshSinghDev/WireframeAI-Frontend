@@ -23,8 +23,8 @@ const Preview = ({ setEditorValue, EditorValue, isHidden, iframe, isGenerating, 
           }}
           customSetup={{
             dependencies: {
-              // "motion": "latest",
-              // "lucide-react": "latest"
+              "motion": "latest",
+              "lucide-react": "latest"
             }
           }}
           style={{

@@ -10,8 +10,8 @@ const Sidebar = ({ theme, settheme }) => {
     theme == "dark" ? settheme("light") : settheme("dark")
   }
   return (
-    <div className=" bg-(--bg-dark) border-r border-(--border) flex flex-col w-15 py-5 h-screen justify-between items-center">
-      <div className="flex flex-col gap-5 *:bg-(--bg)   dark:*:border-t dark:*:border-t-(--highlight) dark:*:border-(--border)  *:shadow-(--shadow-btn) *:rounded-2xl  *:h-10 *:w-10 *:flex *:justify-center *:items-center">
+    <div className=" bg-(--bg-dark) flex flex-col w-15 py-5 h-screen justify-between items-center">
+      <div className="flex flex-col gap-5 *:bg-linear-to-b *:from-(--bg-light) *:from-0% *:to-50% *:to-(--bg) dark:*:border  dark:*:border-(--border)  *:shadow-(--shadow-btn) *:rounded-2xl  *:h-10 *:w-10 *:flex *:justify-center *:items-center">
         <motion.button onClick={() => { navigate('/dashboard') }} whileHover={{ scale: 1.1 }} whileTap={{ scale: 1 }} className="cursor-pointer">
           <HomeIcon color="grey" className="dark:invert" />
         </motion.button>
@@ -26,22 +26,17 @@ const Sidebar = ({ theme, settheme }) => {
 
         <motion.button onClick={handleDarkmode} whileHover={{ scale: 1.1 }} whileTap={{ scale: 1 }} className="cursor-pointer">
           <Sun color="grey" className="dark:invert" />
-
         </motion.button>
+
       </div>
-      <div className="flex flex-col gap-5 *:bg-(--bg) dark:*:border-t dark:*:border-(--highlight) *:shadow-(--shadow-btn) *:rounded-2xl  *:h-10 *:w-10 *:flex *:justify-center *:items-center">
-
-        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 1 }} className="cursor-pointer">
-          <Settings color="grey" className="dark:invert" />
-        </motion.button>
-
+      <div className="flex flex-col gap-5 *:bg-linear-to-b *:from-(--bg-light) *:from-0% *:to-50% *:to-(--bg) dark:*:border dark:*:border-(--border) *:shadow-(--shadow-btn) *:rounded-2xl  *:h-10 *:w-10 *:flex *:justify-center *:items-center">
         <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 1 }} className="cursor-pointer">
           <BiQuestionMark color="grey" className="dark:invert" />
         </motion.button>
 
-        <motion.button whileHover={{ scale: 1.1 }} whileTap={{ scale: 1 }} className="cursor-pointer">
+        <motion.div className="cursor-pointer">
           <User color="grey" className="dark:invert" />
-        </motion.button>
+        </motion.div>
       </div>
     </div>
   )
