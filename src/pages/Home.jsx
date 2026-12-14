@@ -1,24 +1,11 @@
-<<<<<<< Updated upstream
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { ArrowRight, Check, Copy, Pause, Play, Star } from "lucide-react";
-=======
-import { Link, useNavigate } from "react-router-dom";
-import { useState, useEffect, useRef } from "react";
-import { Star, ChevronDown, BarChart3, BookOpen, Users, Rocket } from "lucide-react";
-import Console from "./Console";
-// import Demo from "./Viewdemo";
->>>>>>> Stashed changes
 import Wire from "../assets/wire.mp4";
 import WirePoster from "../assets/wire-poster.jpg";
 import Navbar from "../components/Navbar";
-<<<<<<< Updated upstream
 import Precision from "../components/Features";
 import Pricing from "../components/Pricing";
-=======
-import Say from "../components/Testimonial"
-import Pricing from "../components/Price";
->>>>>>> Stashed changes
 import FAQ from "../components/FAQ";
 import Tryit from "../components/Tryit";
 import Footer from "../components/Footer";
@@ -104,7 +91,6 @@ function Home() {
                             </p>
                         </div>
 
-<<<<<<< Updated upstream
                         <figure className="hero__visual">
                             <div className="hero-panel">
                                 <div className="hero-panel__bar">
@@ -134,17 +120,6 @@ function Home() {
                             </div>
                             <figcaption className="hero__caption">A wireframe becoming a live React component.</figcaption>
                         </figure>
-=======
-
-            {/* HERO CONTENT CONTAINER */}
-            <div className=" max-w-6xl mx-auto w-full px-6">
-                
-                {/* Trust Badge */}
-                <div className="flex justify-center mt-35 relative z-10">
-                    <div className="inline-flex items-center gap-2 px-3 py-1.5 bg-gray-50 border border-gray-200 rounded-full shadow-sm">
-                        {/* <Star className="w-3 h-3 fill-black stroke-none" /> */}
-                        <span className="text-xs font-medium text-gray-700">⚡ Sketch → AI → Production Code</span>
->>>>>>> Stashed changes
                     </div>
                 </section>
 
@@ -165,7 +140,6 @@ function Home() {
                             </ul>
                         </div>
 
-<<<<<<< Updated upstream
                         <div>
                             <div className="code-panel">
                                 <div className="code-panel__bar">
@@ -198,38 +172,10 @@ function Home() {
                 <FAQ />
                 <Tryit />
             </main>
-=======
-                {/* Buttons */}
-                <div className="mt-15 flex justify-center gap-10 relative z-10">
-                    <button className="border border-black bg-black text-white rounded-2xl w-40 h-12 font-medium hover:text-orange-400 transition-colors transition hover:-translate-y-1 transition-all duration-400">
-                        <Link to="/console" className="w-full h-full flex items-center justify-center">
-                            Start Building →
-                        </Link>
-                    </button>
-
-                    
-
-                    {/* <button className="border border-black bg-black text-white rounded-2xl w-35 h-12 font-medium hover:text-blue-500 transition-colors transition hover:-translate-y-1 transition-all duration-400">
-                        <Link to="/demo" className="w-full h-full flex items-center justify-center">
-                            View Demo
-                        </Link>
-                    </button> */}
-                </div>
-            </div>
->>>>>>> Stashed changes
 
             <Footer />
         </div>
     );
 }
 
-<<<<<<< Updated upstream
 export default Home;
-=======
-export default App;
-
-
-
-
-
->>>>>>> Stashed changes

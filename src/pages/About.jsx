@@ -1,9 +1,10 @@
 import React, { useState } from "react";
 import handshake from "../assets/Bro.svg";
 import Navbar from "../components/Navbar";
-import Satya from "../assets/Satya.png";
-import Devesh from "../assets/Devesh.png";
+import Satya from "../assets/lufy.jpg";
+import Devesh from "../assets/zoro.jpg";
 import Footer from "../components/Footer";
+import { motion } from 'framer-motion';
 // import Founder from "../assets/Founder.svg";
 
 
@@ -79,6 +80,42 @@ const people = [
 function AboutUsPage() {
   const [expandedId, setExpandedId] = useState("integrity");
 
+  const [hoveredIndex, setHoveredIndex] = useState(null);
+
+const cards = [
+  {
+    id: 0,
+    title: 'Explore',
+    subtitle: 'Discover new worlds',
+    image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80',
+  },
+  {
+    id: 1,
+    title: 'Library',
+    subtitle: 'Your saved items',
+    image: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=800&q=80',
+  },
+  {
+    id: 2,
+    title: 'Settings',
+    subtitle: 'Manage preferences',
+    image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80',
+  },
+  {
+    id: 3,
+    title: 'Profile',
+    subtitle: 'View account details',
+    image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80',
+  },
+];
+
+const layouts = {
+  0: "grid-cols-[2fr_1fr] grid-rows-[2fr_1fr]",
+  1: "grid-cols-[1fr_2fr] grid-rows-[2fr_1fr]",
+  2: "grid-cols-[2fr_1fr] grid-rows-[1fr_2fr]",
+  3: "grid-cols-[1fr_2fr] grid-rows-[1fr_2fr]",
+};
+
   return (
     <>
       <Navbar />
@@ -145,12 +182,89 @@ function AboutUsPage() {
         </div>
       </section>
 
+
+
+
+{/* BENTO GRID SECTION */}
+
+<section className="w-full bg-gray-50 py-16 px-4 sm:px-6">
+
+  <div className="max-w-6xl mx-auto">
+
+    <div className="text-center mb-10">
+      <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
+        Explore WireframeAI
+      </h2>
+      <p className="mt-3 text-gray-600">
+        Everything you need to bring your ideas to life.
+      </p>
+    </div>
+
+    <motion.div
+      layout
+      className={`grid gap-3 w-full h-[480px] md:h-[550px] transition-all duration-500 ease-in-out ${
+        hoveredIndex === null
+          ? "grid-cols-2 grid-rows-2"
+          : layouts[hoveredIndex]
+      }`}
+    >
+      {cards.map((card, index) => (
+        <div
+          key={card.id}
+          onMouseEnter={() => setHoveredIndex(index)}
+          onMouseLeave={() => setHoveredIndex(null)}
+          className="relative w-full h-full min-h-0"
+        >
+          <motion.div
+            layout
+            whileHover={{ scale: 1.02 }}
+            transition={{
+              type: "spring",
+              stiffness: 300,
+              damping: 30,
+            }}
+            className="relative group w-full h-full overflow-hidden rounded-3xl border border-gray-200 shadow-sm cursor-pointer"
+          >
+            <img
+              src={card.image}
+              alt={card.title}
+              className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+
+            <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+
+            <motion.div
+              className="absolute bottom-0 left-0 p-6 z-10 flex flex-col items-start opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            >
+              <h3 className="text-white font-extrabold text-2xl md:text-3xl tracking-tight">
+                {card.title}
+              </h3>
+
+              <p className="text-white/90 text-sm font-medium tracking-wide uppercase mt-1">
+                {card.subtitle}
+              </p>
+            </motion.div>
+          </motion.div>
+        </div>
+      ))}
+    </motion.div>
+
+  </div>
+
+</section>
+
+{/* END BENTO GRID SECTION */}
+
+
+
+      
+
       {/* LIFE AT WIREFRAMEAI */}
-      <section className="w-full bg-amber-50 py-3 lg:py-26 px-4 sm:px-6">
-        <div className="max-w-[1400px] mx-auto">
+      {/* <section className="w-full bg-amber-50 py-3 lg:py-26 px-4 sm:px-6">
+        <div className="max-w-[1400px] mx-auto"> */}
 
           {/* Mobile + Tablet Layout */}
-          <div className="xl:hidden">
+          {/* <div className="xl:hidden">
             <div className="text-center mb-10 px-2">
               <h2 className="text-4xl font-bold text-gray-800">
                 What We <span className="text-blue-500">Believe.</span>
@@ -161,10 +275,10 @@ function AboutUsPage() {
                 developers and creators transform ideas into real
                 products faster than ever.
               </p>
-            </div>
+            </div> */}
 
             {/* Horizontal Scroll */}
-            <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-hide">
+            {/* <div className="flex gap-4 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-hide">
               {coreValues.map((value) => (
                 <div
                   key={value.id}
@@ -183,12 +297,12 @@ function AboutUsPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </div> */}
 
           {/* Desktop Accordion Layout */}
-          <div className="hidden xl:flex items-center gap-16">
+          {/* <div className="hidden xl:flex items-center gap-16"> */}
             {/* Left Content */}
-            <div className="w-[28%] max-w-sm shrink-0">
+            {/* <div className="w-[28%] max-w-sm shrink-0">
               <h2 className="text-[58px] leading-[1.08] font-light text-slate-800">
                 What We <span className="font-semibold text-blue-500">Believe.</span>
 
@@ -198,10 +312,10 @@ function AboutUsPage() {
                 developers and creators transform ideas into real
                 products faster than ever.
               </p>
-            </div>
+            </div> */}
 
             {/* Accordion Blocks */}
-            <div className="flex-1 h-[550px] flex gap-5">
+            {/* <div className="flex-1 h-[550px] flex gap-5">
               {coreValues.map((value) => {
                 const isExpanded = expandedId === value.id;
 
@@ -245,7 +359,7 @@ function AboutUsPage() {
           </div>
 
         </div>
-      </section>
+      </section> */}
 
       {/* WHY WE BUILD SECTION */}
       <section className="bg-[#f5f5f5] py-24 overflow-hidden">
@@ -276,7 +390,7 @@ function AboutUsPage() {
 
         </div>
         {/* Founder 1 */}
-        <div className="bg-white rounded-[32px] overflow-hidden border border-slate-200 shadow-sm">
+        <div className="bg-white rounded-[32px] overflow-hidden border border-slate-200 shadow-sm mb-30">
 
           <div className="grid md:grid-cols-[450px_1fr]">
 
