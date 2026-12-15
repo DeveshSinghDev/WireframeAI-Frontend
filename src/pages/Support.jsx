@@ -1,5 +1,6 @@
 import { Mail, Phone, MapPin, Clock, Send } from "lucide-react";
 import { useState } from "react";
+import Navbar from "../components/Navbar";
 
 export default function Contact() {
   const [form, setForm] = useState({
@@ -29,18 +30,22 @@ export default function Contact() {
     });
   };
 
+  
+
   return (
-    <section className="min-h-screen bg-white py-20 px-6">
+    <section className="min-h-screen py-20 px-6">
       <div className="max-w-7xl mx-auto">
+
+        <Navbar/>
 
         {/* Hero */}
 
-        <div className="text-center mb-16">
+        <div className="text-center mb-16 mt-10">
           <span className="inline-block rounded-full bg-blue-100 text-blue-600 px-5 py-2 text-sm font-semibold">
             Contact Us
           </span>
 
-          <h1 className="text-5xl font-bold mt-6 text-gray-900">
+          <h1 className="text-5xl font-bold mt-6">
             We'd Love to Hear From You
           </h1>
 
@@ -60,29 +65,29 @@ export default function Contact() {
             <div className="rounded-3xl border border-gray-200 p-6 hover:shadow-xl transition">
               <Mail className="text-blue-600 mb-4" size={35} />
 
-              <h3 className="font-bold text-xl mb-2">Email</h3>
+              <h3 className="font-medium text-xl mb-2">Email</h3>
 
               <p className="text-gray-500">
-                support@wireframeai.com
+                helpwireframeai@gmail.com
               </p>
             </div>
 
-            <div className="rounded-3xl border border-gray-200 p-6 hover:shadow-xl transition">
+            {/* <div className="rounded-3xl border border-gray-200 p-6 hover:shadow-xl transition">
               <Phone className="text-blue-600 mb-4" size={35} />
 
-              <h3 className="font-bold text-xl mb-2">
+              <h3 className=" font-medium text-xl mb-2">
                 Phone
               </h3>
 
               <p className="text-gray-500">
                 +91 98765 43210
               </p>
-            </div>
+            </div> */}
 
             <div className="rounded-3xl border border-gray-200 p-6 hover:shadow-xl transition">
               <MapPin className="text-blue-600 mb-4" size={35} />
 
-              <h3 className="font-bold text-xl mb-2">
+              <h3 className="font-medium text-xl mb-2">
                 Office
               </h3>
 
@@ -94,7 +99,7 @@ export default function Contact() {
             <div className="rounded-3xl border border-gray-200 p-6 hover:shadow-xl transition">
               <Clock className="text-blue-600 mb-4" size={35} />
 
-              <h3 className="font-bold text-xl mb-2">
+              <h3 className="font-medium text-xl mb-2">
                 Working Hours
               </h3>
 
