@@ -8,48 +8,49 @@ import { motion } from 'framer-motion';
 // import Founder from "../assets/Founder.svg";
 
 
-const coreValues = [
-  {
-    id: "integrity",
-    title: "Build Faster",
-    description:
-      "Transform sketches and ideas into production-ready React components in minutes.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1516321318423-f06f85e504b3",
-  },
-  {
-    id: "commitment",
-    title: "AI Powered",
-    description:
-      "Leverage AI to automate repetitive development workflows.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1677442136019-21780ecad995",
-  },
-  {
-    id: "passion",
-    title: "Developer First",
-    description:
-      "Built for developers who value speed and flexibility.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
-  },
-  {
-    id: "seamlessness",
-    title: "Production Ready",
-    description:
-      "Generate clean and scalable code ready for deployment.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1555066931-4365d14bab8c",
-  },
-  {
-    id: "speed",
-    title: "Ship Faster",
-    description:
-      "We care about creating genuine utility and cutting down development time for teams, rather than chasing hollow vanity metrics.",
-    imageUrl:
-      "https://images.unsplash.com/photo-1522071820081-009f0129c71c",
-  },
-];
+// const coreValues = [
+//   {
+//     id: "integrity",
+//     title: "Build Faster",
+//     description:
+//       "Transform sketches and ideas into production-ready React components in minutes.",
+//     imageUrl:
+//       "https://images.unsplash.com/photo-1516321318423-f06f85e504b3",
+//   },
+//   {
+//     id: "commitment",
+//     title: "AI Powered",
+//     description:
+//       "Leverage AI to automate repetitive development workflows.",
+//     imageUrl:
+//       "https://images.unsplash.com/photo-1677442136019-21780ecad995",
+//   },
+  
+//   {
+//     id: "passion",
+//     title: "Developer First",
+//     description:
+//       "Built for developers who value speed and flexibility.",
+//     imageUrl:
+//       "https://images.unsplash.com/photo-1498050108023-c5249f4df085",
+//   },
+//   {
+//     id: "seamlessness",
+//     title: "Production Ready",
+//     description:
+//       "Generate clean and scalable code ready for deployment.",
+//     imageUrl:
+//       "https://images.unsplash.com/photo-1555066931-4365d14bab8c",
+//   },
+//   {
+//     id: "speed",
+//     title: "Ship Faster",
+//     description:
+//       "We care about creating genuine utility and cutting down development time for teams, rather than chasing hollow vanity metrics.",
+//     imageUrl:
+//       "https://images.unsplash.com/photo-1522071820081-009f0129c71c",
+//   },
+// ];
 
 const people = [
   {
@@ -85,27 +86,27 @@ function AboutUsPage() {
 const cards = [
   {
     id: 0,
-    title: 'Explore',
-    subtitle: 'Discover new worlds',
-    image: 'https://images.unsplash.com/photo-1441974231531-c6227db76b6e?w=800&q=80',
+    title: 'Build Faster',
+    subtitle: 'Transform sketches and ideas into production-ready React components in minutes',
+    image: 'https://images.unsplash.com/photo-1516321318423-f06f85e504b3',
   },
   {
     id: 1,
-    title: 'Library',
-    subtitle: 'Your saved items',
-    image: 'https://images.unsplash.com/photo-1524995997946-a1c2e315a42f?w=800&q=80',
+    title: 'AI Powered',
+    subtitle: 'Leverage AI to automate repetitive development workflows',
+    image: 'https://images.unsplash.com/photo-1677442136019-21780ecad995',
   },
   {
     id: 2,
-    title: 'Settings',
-    subtitle: 'Manage preferences',
-    image: 'https://images.unsplash.com/photo-1485827404703-89b55fcc595e?w=800&q=80',
+    title: 'Production Ready',
+    subtitle: 'Generate clean and scalable code ready for deployment',
+    image: 'https://images.unsplash.com/photo-1555066931-4365d14bab8c',
   },
   {
     id: 3,
-    title: 'Profile',
-    subtitle: 'View account details',
-    image: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?w=800&q=80',
+    title: 'Ship Faster',
+    subtitle: 'We care about creating genuine utility and cutting down development time for teams, rather than chasing hollow vanity metrics',
+    image: 'https://images.unsplash.com/photo-1522071820081-009f0129c71c',
   },
 ];
 
@@ -187,18 +188,20 @@ const layouts = {
 
 {/* BENTO GRID SECTION */}
 
-<section className="w-full bg-gray-50 py-16 px-4 sm:px-6">
+<section className="w-full bg-amber-50 py-20 lg:py-26 px-4 sm:px-6">
 
-  <div className="max-w-6xl mx-auto">
+<div className="max-w-7xl mx-auto grid grid-cols-1 md:grid-cols-[0.8fr_1.5fr] gap-8 lg:gap-16 items-center">
+    <div className="flex flex-col justify-center lg:pr-6">
+              <h2 className="text-4xl md:text-5xl font-bold text-gray-900 leading-tight">
+                What We <span className="text-blue-500">Believe.</span>
 
-    <div className="text-center mb-10">
-      <h2 className="text-3xl md:text-4xl font-bold text-gray-900">
-        Explore WireframeAI
-      </h2>
-      <p className="mt-3 text-gray-600">
-        Everything you need to bring your ideas to life.
-      </p>
-    </div>
+              </h2>
+              <p className="mt-6 text-base md:text-lg text-gray-500 leading-relaxed">
+                Every day we're building tools that help founders,
+                developers and creators transform ideas into real
+                products faster than ever.
+              </p>
+            </div>
 
     <motion.div
       layout
