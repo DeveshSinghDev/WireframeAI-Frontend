@@ -389,7 +389,7 @@ const layouts = {
        className="w-70 h-70 -mt-15 " 
        />
     </span> */}
-          <h1 className="text-black font-bold text-[40px] mt-12 flex justify-center items-center">Meet the Founders</h1>
+          <h1 className=" font-bold text-[40px] mt-12 flex justify-center items-center">Meet the Founders</h1>
 
         </div>
         {/* Founder 1 */}
