@@ -1,7 +1,7 @@
 import { motion } from "motion/react"
 import { Editor } from "@monaco-editor/react"
 import { useEffect, useRef, useState } from "react"
-import { Code, Code2 } from "lucide-react"
+import { Code, Code2, PlusIcon } from "lucide-react"
 import Preview from "./preview"
 import Wireframe from "./wireframe"
 import AIModelSelector from "./modelDropdownbtn"
@@ -9,17 +9,16 @@ import { TldrawEditor } from "tldraw"
 import EditorLoadingScreen from "./EditorLoading"
 
 const DefaultEditorValue = `
-//The generated code will show here
 import React from 'react';
 
 const Welcome = () => {
     return (
         <section className={"h-screen flex justify-center items-center flex-col bg-white p-6 text-center"}>
-            <div className={"space-y-2 max-w-lg"}>
-                <h1 className={"text-3xl md:text-4xl font-light text-slate-900 tracking-tight"}>
+            <div className={"space-y-4 max-w-2xl"}>
+                <h1 className={"text-5xl md:text-7xl font-extrabold text-slate-900 tracking-tighter"}>
                     wireframeAI
                 </h1>
-                <p className={"text-sm text-slate-400 font-light tracking-widest uppercase"}>
+                <p className={"text-lg md:text-xl text-slate-500 font-medium tracking-wide"}>
                     Start building your vision.
                 </p>
             </div>
@@ -27,16 +26,18 @@ const Welcome = () => {
     )
 }
 export default Welcome`
-
-const localCodeStorage = (workspaceId) => {
-  const code = localStorage.getItem(workspaceId)
-  return code ? code : DefaultEditorValue
+const getLocallyStoredTabs = (workspaceId) => {
+  const tabs = localStorage.getItem(workspaceId)
+  const defaultArray = [{
+    title: "tab1",
+    code: DefaultEditorValue
+  }]
+  return tabs ? JSON.parse(tabs) : defaultArray
 }
 
 
 const ConsoleBody = ({ theme, workspaceId }) => {
   const [leftwidth, setleftwidth] = useState(50)
-  const [EditorValue, setEditorValue] = useState(localCodeStorage(workspaceId))
   const [leftwindowMode, setleftwinndowMode] = useState(0)
   const [isGenerating, setisGenerating] = useState(false)
   const [isEditing, setisEditing] = useState(false)
@@ -44,6 +45,9 @@ const ConsoleBody = ({ theme, workspaceId }) => {
   const EditPrompt = useRef("");
   const TLeditorRef = useRef(null) //the editor instance 
   const iframe = useRef(null)
+  const [tab, setTabs] = useState(getLocallyStoredTabs(workspaceId))
+  const [EditorValue, setEditorValue] = useState(tab[0].code)
+  const [currentTab, setCurrentTab] = useState(0)
 
   const handleMouseDown = () => {
     const handleMouseMove = (e) => {
@@ -76,16 +80,33 @@ const ConsoleBody = ({ theme, workspaceId }) => {
     });
   }
 
+  function createNewTab() {
+    setTabs([...tab, {
+      title: `tab${tab.length + 1}`,
+      code: "//Your code will show up here, start generating"
+    }])
+  }
+
+  function updateTab(index, newCode) {
+    setTabs(prev => {
+      const updatedTabs = prev.map((tab, i) =>
+        i === index ? { ...tab, code: newCode } : tab
+      );
+      console.log("saved in tab", currentTab, updatedTabs);
+      localStorage.setItem(workspaceId, JSON.stringify(updatedTabs));
+      return updatedTabs;
+    });
+  }
   let timer = useRef(null)
   useEffect(() => {
     if (timer.current) {
       clearTimeout(timer.current);
     }
     timer.current = setTimeout(() => {
-      console.log("code saved");
-      localStorage.setItem(workspaceId, EditorValue)
+      updateTab(currentTab, EditorValue)
     }, 3000);
   }, [EditorValue, workspaceId])
+
 
   return (
     <div className="flex items-center text-(--text)">
@@ -104,13 +125,21 @@ const ConsoleBody = ({ theme, workspaceId }) => {
       </div>
       {/* dragger  */}
       <div onMouseDown={(e) => { e.preventDefault(); handleMouseDown() }} className="h-screen w-2 cursor-col-resize hover:bg-blue-400"></div>
-      <div className="bg-[#1E1E1E] h-screen rounded-3xl overflow-hidden flex-1 min-w-0 flex flex-col relative" >
+      <div className="bg-(--bg-dark) h-screen  overflow-hidden flex-1 min-w-0 flex flex-col relative" >
         {isGenerating && <EditorLoadingScreen />}
-        <div className="py-5 px-6 flex gap-2 items-center">
+        <div className="pt-2 px-6 flex gap-2 items-center ">
           <div className="bg-(--bg-light) p-1 dark:border-t dark:border-(--highlight) rounded-md">
             <Code2 size={20} color="black" className="dark:invert" />
           </div>
-          <h1 className=" text-white">Code editor</h1>
+          <ul className="flex gap-2 mx-3 ">
+            {tab.map((t, k) => (
+              <li className={`p-2 w-20 rounded-t-lg text-center hover:cursor-pointer ${k == currentTab ? " bg-linear-to-b from-(--bg-light) to-10% to-[#1E1E1E] border-t border-t-(--highlight)" : "bg-(--bg-dark)"}`} onClick={() => {
+                setEditorValue(tab[k].code)
+                setCurrentTab(k)
+              }} key={k}>{t.title}</li>
+            ))}
+          </ul>
+          <button disabled={tab.length == 10} onClick={createNewTab}><PlusIcon /></button>
         </div>
         <Editor onChange={(value) => setEditorValue(value)} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
       </div>

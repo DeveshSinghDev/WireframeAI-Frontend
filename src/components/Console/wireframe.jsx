@@ -1,12 +1,13 @@
 import { motion } from "motion/react";
 import 'tldraw/tldraw.css'
 import { Tldraw } from "tldraw";
-import { FileIcon, FilePlusCorner, FolderIcon, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useState } from "react"
-import { CgFileAdd } from "react-icons/cg";
 import { Generate } from "../../services/backend/generate";
+import { useToast } from "../Toast";
 const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating, setLeftWindowMode }) => {
   const [text, settext] = useState(WireframePrompt.current)
+  const { showToast } = useToast()
 
   //? Sends generation request to the server
   async function handleGenerate() {
@@ -25,7 +26,8 @@ const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isG
       await Generate(blob, text, setEditorValue)
       setLeftWindowMode(0)
     } catch (error) {
-      console.error(error)
+      console.error(error.message)
+      showToast(error.message, "error", "bottom-right")
     }
     finally {
       setisGenerating(false)
@@ -39,10 +41,7 @@ const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isG
           TLeditorRef.current = e;
         }} />
       </div>
-      <div className="bg-(--bg) dark:border-t dark:outline outline-(--border) dark:border-(--highlight) shadow-(--shadow-btn)  w-full max-w-200 rounded-2xl flex flex-col gap-5 p-5">
-        <div>
-          <FilePlusCorner />
-        </div>
+      <div className="bg-linear-to-b from-(--bg-light)  to-(--bg) dark:border-t dark:outline outline-(--border) dark:border-(--highlight) shadow-(--shadow-btn)  w-full max-w-200 rounded-2xl flex flex-col gap-5 p-5">
         <div className="flex items-end gap-5" >
           <textarea name="" className="text-(--text-muted) resize-none outline-none w-full " value={text}
             onChange={(e) => {

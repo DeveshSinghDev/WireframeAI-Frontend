@@ -1,16 +1,37 @@
-import { api } from "../../utils/axios/ApiReq";
+import { api, refreshAccessToken } from "../../utils/axios/ApiReq";
 async function Generate(imageData, UserPrompt, setEditorValue) {
-  const formData = new FormData();
-  formData.append("image", imageData)
-  formData.append("userPrompt", UserPrompt)
-  const response = await fetch(
-    "http://localhost:3000/generate",
-    {
-      method: "POST",
-      body: formData,
-      credentials: "include"
+  const makeRequest = () => {
+    const formData = new FormData();
+    formData.append("image", imageData)
+    formData.append("userPrompt", UserPrompt)
+    return fetch(
+      "http://localhost:3000/generate",
+      {
+        method: "POST",
+        body: formData,
+        credentials: "include"
+      }
+    )
+  }
+  let response = await makeRequest()
+
+  if (response.status === 401) {
+    const error = await response.clone().json();
+    console.log("refreshing");
+
+
+    if (error.code === "SESSIONEXPIRED") {
+      const refreshed = await refreshAccessToken();
+      if (!refreshed) throw new Error("Session expired");
+
+      response = await makeRequest();
     }
-  )
+  }
+  if (!response.ok) {
+    const errorData = await response.json()
+    throw new Error(errorData.message)
+  }
+
   const reader = response.body.getReader();
   const decoder = new TextDecoder()
   let generatedCode = "";

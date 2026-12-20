@@ -5,6 +5,11 @@ const fetchWorkspaces = async () => {
   return response.data;
 }
 
+const fetchAWorkspace = async (id) => {
+  const response = await api.get(`/workspace/${id}`);
+  return response.data
+}
+
 const createWorkspace = async ({ name, description }) => {
   const response = await api.post("/workspace", {
     name: name,
@@ -19,6 +24,7 @@ const deleteWorkspace = async (id) => {
 
 export default {
   fetchWorkspaces,
+  fetchAWorkspace,
   createWorkspace,
   deleteWorkspace
 }
