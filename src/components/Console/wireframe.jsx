@@ -5,7 +5,8 @@ import { Send } from "lucide-react";
 import { useState } from "react"
 import { Generate } from "../../services/backend/generate";
 import { useToast } from "../Toast";
-const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating, setLeftWindowMode }) => {
+import { appendResetTime } from "../../utils/usage";
+const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating, setLeftWindowMode, usage, refreshUsage }) => {
   const [text, settext] = useState(WireframePrompt.current)
   const { showToast } = useToast()
 
@@ -25,9 +26,12 @@ const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isG
     try {
       await Generate(blob, text, setEditorValue)
       setLeftWindowMode(0)
+      await refreshUsage?.()
     } catch (error) {
       console.error(error.message)
-      showToast(error.message, "error", "bottom-right")
+      const latestUsage = await refreshUsage?.()
+      const resetAt = latestUsage?.resetAt ?? usage?.resetAt
+      showToast(appendResetTime(error.message, resetAt), "error", "bottom-right")
     }
     finally {
       setisGenerating(false)

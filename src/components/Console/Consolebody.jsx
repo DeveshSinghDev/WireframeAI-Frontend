@@ -1,12 +1,14 @@
 import { motion } from "motion/react"
 import { Editor } from "@monaco-editor/react"
-import { useEffect, useRef, useState } from "react"
-import { Code, Code2, PlusIcon } from "lucide-react"
+import { useCallback, useEffect, useRef, useState } from "react"
+import { Check, Code, Code2, Info, Loader2, PlusIcon } from "lucide-react"
 import Preview from "./preview"
 import Wireframe from "./wireframe"
 import AIModelSelector from "./modelDropdownbtn"
 import { TldrawEditor } from "tldraw"
 import EditorLoadingScreen from "./EditorLoading"
+import UsageLimits from "./UsageLimits"
+import userService from "../../services/backend/user.service"
 
 const DefaultEditorValue = `
 import React from 'react';
@@ -48,6 +50,28 @@ const ConsoleBody = ({ theme, workspaceId }) => {
   const [tab, setTabs] = useState(getLocallyStoredTabs(workspaceId))
   const [EditorValue, setEditorValue] = useState(tab[0].code)
   const [currentTab, setCurrentTab] = useState(0)
+  const [usage, setUsage] = useState(null)
+  const [usageLoading, setUsageLoading] = useState(true)
+  const [isSaving, setIsSaving] = useState(false)
+  const [isSaved, setIsSaved] = useState(false)
+
+  const refreshUsage = useCallback(async () => {
+    try {
+      const response = await userService.fetchUsage()
+      const nextUsage = response?.data ?? null
+      setUsage(nextUsage)
+      return nextUsage
+    } catch (error) {
+      console.error("Failed to fetch usage", error)
+      return null
+    } finally {
+      setUsageLoading(false)
+    }
+  }, [])
+
+  useEffect(() => {
+    refreshUsage()
+  }, [refreshUsage])
 
   const handleMouseDown = () => {
     const handleMouseMove = (e) => {
@@ -97,30 +121,49 @@ const ConsoleBody = ({ theme, workspaceId }) => {
       return updatedTabs;
     });
   }
-  let timer = useRef(null)
+  const timer = useRef(null)
+  const savedTimer = useRef(null)
+  const lastSavedValue = useRef(tab[0].code)
   useEffect(() => {
+    if (lastSavedValue.current === EditorValue) {
+      return
+    }
+    setIsSaving(true)
+    setIsSaved(false)
     if (timer.current) {
       clearTimeout(timer.current);
     }
+    if (savedTimer.current) {
+      clearTimeout(savedTimer.current);
+    }
     timer.current = setTimeout(() => {
       updateTab(currentTab, EditorValue)
+      lastSavedValue.current = EditorValue
+      setIsSaving(false)
+      setIsSaved(true)
+      savedTimer.current = setTimeout(() => setIsSaved(false), 2000)
     }, 3000);
+    return () => {
+      clearTimeout(timer.current)
+      clearTimeout(savedTimer.current)
+    }
   }, [EditorValue, workspaceId])
 
 
   return (
     <div className="flex items-center text-(--text)">
       <div className="bg-(--bg-dark) flex flex-col items-center min-w-0 h-screen" style={{ width: `${leftwidth}%` }}>
-        <div className="flex items-center mt-5  justify-center relative w-[94%]">
+        <div className="flex flex-wrap items-center mt-5 justify-center gap-3 relative w-[94%]">
           <div className="flex bg-(--bg) dark:border dark:border-(--border) shadow-(--shadow-btn)    h-10 w-50 justify-evenly rounded-full py-1 px-1 relative">
             <button className={` z-1 hover:cursor-pointer ${leftwindowMode == 0 ? "text-(--text)" : "text-(--text-muted)"}`} onClick={() => { setleftwinndowMode(0) }}>Preview</button>
             <button className={`z-1 hover:cursor-pointer ${leftwindowMode == 1 ? "text-(--text)" : "text-(--text-muted)"}`} onClick={() => { setleftwinndowMode(1) }}>Wireframe</button>
             <motion.div animate={leftwindowMode == 0 ? { left: 4 } : { left: 85, width: "55%" }} className="absolute bg-(--bg-light) dark:border dark:border-(--border) dark:border-t dark:border-t-(--highlight) shadow-(--shadow-btn) top-1  h-[80%] w-[45%] rounded-full"></motion.div>
           </div>
+          <UsageLimits usage={usage} loading={usageLoading} theme={theme} />
         </div>
         <div className=" w-full h-full">
-          <Preview iframe={iframe} EditPrompt={EditPrompt} setEditorValue={setEditorValue} EditorValue={EditorValue} isHidden={leftwindowMode == 1 ? true : false} isGenerating={isGenerating} setisGenerating={setisGenerating} />
-          <Wireframe WireframePrompt={WireframePrompt} setEditorValue={setEditorValue} isHidden={leftwindowMode == 1 ? false : true} TLeditorRef={TLeditorRef} isGenerating={isGenerating} setisGenerating={setisGenerating} setLeftWindowMode={setleftwinndowMode} />
+          <Preview iframe={iframe} EditPrompt={EditPrompt} setEditorValue={setEditorValue} EditorValue={EditorValue} isHidden={leftwindowMode == 1 ? true : false} isGenerating={isGenerating} setisGenerating={setisGenerating} usage={usage} refreshUsage={refreshUsage} />
+          <Wireframe WireframePrompt={WireframePrompt} setEditorValue={setEditorValue} isHidden={leftwindowMode == 1 ? false : true} TLeditorRef={TLeditorRef} isGenerating={isGenerating} setisGenerating={setisGenerating} setLeftWindowMode={setleftwinndowMode} usage={usage} refreshUsage={refreshUsage} />
         </div>
       </div>
       {/* dragger  */}
@@ -141,7 +184,27 @@ const ConsoleBody = ({ theme, workspaceId }) => {
           </ul>
           <button disabled={tab.length == 10} onClick={createNewTab}><PlusIcon /></button>
         </div>
-        <Editor onChange={(value) => setEditorValue(value)} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} ></Editor>
+        <div className="flex-1 min-h-0">
+          <Editor onChange={(value) => setEditorValue(value)} onMount={(editor) => { handleMonacoOnMount(editor) }} value={EditorValue} defaultLanguage="javascript" width="100%" height="100%" theme={`${theme == "dark" ? "vs-dark" : "light"}`} options={{ editContext: false }} ></Editor>
+        </div>
+        <div className="h-7 px-6 flex items-center justify-between text-xs text-(--text-muted)">
+          <div className="flex items-center gap-1">
+            <Info size={14} />
+            <span>Code is saved locally in your browser</span>
+          </div>
+          {isSaving && (
+            <div className="flex items-center gap-2">
+              <Loader2 size={14} className="animate-spin" />
+              <span>Saving...</span>
+            </div>
+          )}
+          {isSaved && (
+            <div className="flex items-center gap-2 text-blue-500">
+              <Check size={14} />
+              <span>Saved</span>
+            </div>
+          )}
+        </div>
       </div>
     </div>
   )

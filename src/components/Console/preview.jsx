@@ -6,8 +6,9 @@ import { Edit } from "../../services/backend/generate";
 import { AxiosError } from "axios";
 import { useToast } from "../Toast";
 import { Sparkles, Loader2 } from 'lucide-react';
+import { appendResetTime } from "../../utils/usage";
 
-const Preview = ({ setEditorValue, EditorValue, isHidden, iframe, isGenerating, setisGenerating }) => {
+const Preview = ({ setEditorValue, EditorValue, isHidden, iframe, isGenerating, setisGenerating, usage, refreshUsage }) => {
 
   return (
     <div className={`w-full h-full ${isHidden ? "hidden" : "flex"} flex-col items-center justify-between px-10 py-5`}>
@@ -40,13 +41,13 @@ const Preview = ({ setEditorValue, EditorValue, isHidden, iframe, isGenerating, 
           </SandpackLayout>
         </SandpackProvider>
       </div>
-      <GenerateInput Current_code={EditorValue} setEditorValue={setEditorValue} setisGenerating={setisGenerating} isGenerating={isGenerating} />
+      <GenerateInput Current_code={EditorValue} setEditorValue={setEditorValue} setisGenerating={setisGenerating} isGenerating={isGenerating} usage={usage} refreshUsage={refreshUsage} />
     </div>
   )
 }
 
 
-const GenerateInput = ({ Current_code, setEditorValue, isGenerating, setisGenerating }) => {
+const GenerateInput = ({ Current_code, setEditorValue, isGenerating, setisGenerating, usage, refreshUsage }) => {
   const [isFocused, setIsFocused] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [currentText, setCurrentText] = useState("");
@@ -73,11 +74,14 @@ const GenerateInput = ({ Current_code, setEditorValue, isGenerating, setisGenera
       setisGenerating(true)
       const data = await Edit(Current_code, inputValue)
       setEditorValue(data)
+      await refreshUsage?.()
     } catch (error) {
+      const latestUsage = await refreshUsage?.()
       if (error instanceof AxiosError) {
         const errorData = error.response?.data
         if (errorData) {
-          showToast(errorData.message, "error", "bottom-right")
+          const resetAt = latestUsage?.resetAt ?? errorData.resetAt ?? usage?.resetAt
+          showToast(appendResetTime(errorData.message, resetAt), "error", "bottom-right")
         }
       }
       else {
@@ -126,9 +130,10 @@ const GenerateInput = ({ Current_code, setEditorValue, isGenerating, setisGenera
           <input
             type="text"
             value={inputValue}
+            disabled={isGenerating || isLoading}
             onChange={(e) => setInputValue(e.target.value)}
             placeholder={isFocused ? "" : (currentText + (showCursor ? "|" : ""))}
-            className="w-full bg-linear-to-b from-(--bg-light) to-(--bg) focus:from-0% focus:to-40% text-(--text) px-5 py-4 rounded-2xl dark:border dark:border-(--border) dark:border-t-(--highlight) outline-none placeholder:text-(--text-muted) transition-all duration-300  focus:shadow-[0_0_20px_rgba(255,255,255,0.05)] relative z-20"
+            className={`w-full bg-linear-to-b from-(--bg-light) to-(--bg) focus:from-0% focus:to-40% text-(--text) px-5 py-4 rounded-2xl dark:border dark:border-(--border) dark:border-t-(--highlight) outline-none placeholder:text-(--text-muted) transition-all duration-300  focus:shadow-[0_0_20px_rgba(255,255,255,0.05)] relative z-20 ${isGenerating || isLoading ? "cursor-not-allowed opacity-60" : ""}`}
             onFocus={() => setIsFocused(true)}
             onBlur={() => setIsFocused(false)}
           />
