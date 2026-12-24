@@ -12,7 +12,7 @@ export const ToastProvider = ({ children }) => {
     setIsMounted(true);
   }, []);
 
-  const showToast = useCallback((message, type = 'info', position= 'bottom-right') => {
+  const showToast = useCallback((message, type = 'info', position = 'bottom-right') => {
     const id = Date.now();
     setToasts(prev => [...prev, { toast: { id, message, type }, position }]);
     setTimeout(() => {
@@ -44,8 +44,8 @@ export const useToast = () => {
 
 
 
-const ToastContainer= ({ toasts, position }) => {
-  const isMobile = window.innerWidth <= 640; 
+const ToastContainer = ({ toasts, position }) => {
+  const isMobile = window.innerWidth <= 640;
   const adjustedPosition = isMobile ? (position.startsWith('top') ? 'top' : 'bottom') : position;
 
   const getPositionClasses = () => {
@@ -71,16 +71,16 @@ const ToastContainer= ({ toasts, position }) => {
 
   const getInitialY = () => {
     if (adjustedPosition.startsWith('top')) {
-      return -50; 
+      return -50;
     } else if (adjustedPosition === 'center') {
-      return 0; 
+      return 0;
     } else {
-      return 50; 
+      return 50;
     }
   };
 
   return (
-    <div className={`fixed ${getPositionClasses()} w-full max-w-full sm:max-w-sm px-4 sm:px-0 space-y-2`}>
+    <div className={`fixed ${getPositionClasses()} z-40 w-full max-w-full sm:max-w-sm px-4 sm:px-0 space-y-2`}>
       <AnimatePresence>
         {toasts.map(({ toast }) => (
           <motion.div

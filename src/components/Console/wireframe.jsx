@@ -1,31 +1,40 @@
 import { motion } from "motion/react";
 import 'tldraw/tldraw.css'
 import { Tldraw } from "tldraw";
-import { FileIcon, FilePlusCorner, FolderIcon, Send } from "lucide-react";
+import { Send } from "lucide-react";
 import { useState } from "react"
-import { CgFileAdd } from "react-icons/cg";
 import { Generate } from "../../services/backend/generate";
-const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating }) => {
+import { useToast } from "../Toast";
+import { appendResetTime } from "../../utils/usage";
+const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isGenerating, setisGenerating, setLeftWindowMode, usage, refreshUsage }) => {
   const [text, settext] = useState(WireframePrompt.current)
+  const { showToast } = useToast()
 
-  //? Sends genration request to the server
+  //? Sends generation request to the server
   async function handleGenerate() {
     const shapes = TLeditorRef.current.getCurrentPageShapeIds();
     if (shapes.size === 0) {
       alert("No shapes on the canvas")
       return
     }
+    setisGenerating(true)
     const { blob } = await TLeditorRef.current.toImage([...shapes], {
       format: "png",
       background: "true"
     })
 
     try {
-      setisGenerating(true)
       await Generate(blob, text, setEditorValue)
-      setisGenerating(false)
+      setLeftWindowMode(0)
+      await refreshUsage?.()
     } catch (error) {
-      console.error(error)
+      console.error(error.message)
+      const latestUsage = await refreshUsage?.()
+      const resetAt = latestUsage?.resetAt ?? usage?.resetAt
+      showToast(appendResetTime(error.message, resetAt), "error", "bottom-right")
+    }
+    finally {
+      setisGenerating(false)
     }
   }
 
@@ -36,10 +45,7 @@ const Wireframe = ({ WireframePrompt, setEditorValue, isHidden, TLeditorRef, isG
           TLeditorRef.current = e;
         }} />
       </div>
-      <div className="bg-(--bg) dark:border-t dark:outline outline-(--border) dark:border-(--highlight) shadow-(--shadow-btn)  w-full max-w-200 rounded-2xl flex flex-col gap-5 p-5">
-        <div>
-          <FilePlusCorner />
-        </div>
+      <div className="bg-linear-to-b from-(--bg-light)  to-(--bg) dark:border-t dark:outline outline-(--border) dark:border-(--highlight) shadow-(--shadow-btn)  w-full max-w-200 rounded-2xl flex flex-col gap-5 p-5">
         <div className="flex items-end gap-5" >
           <textarea name="" className="text-(--text-muted) resize-none outline-none w-full " value={text}
             onChange={(e) => {

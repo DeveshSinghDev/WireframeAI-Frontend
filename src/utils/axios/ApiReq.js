@@ -5,10 +5,10 @@ export const api = axios.create({
 })
 
 let refreshing = null
-const refreshAccessToken = async () => {
+export const refreshAccessToken = async () => {
   if (!refreshing) {
-    refreshing = await axios.post("http://localhost:3000/auth/refresh", {}, { withCredentials: true })
-      .then(() => true).catch(() => false).finally(() => null);
+    refreshing = axios.post("http://localhost:3000/auth/refresh", {}, { withCredentials: true })
+      .then(() => true).catch(() => false).finally(() => { refreshing = null });
   }
   return refreshing
 }

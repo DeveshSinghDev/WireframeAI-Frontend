@@ -10,8 +10,8 @@ html{
   scroll-behavior: smooth;
 }
 :root {
- --border: hsl(220 19% 53%);
-  --border-light: hsl(0 0 100%);
+ --border: hsl(0 0% 20%);
+  --border-light: hsl(0 0 70%);
   --highlight: hsl(0, 0%, 100%);
   --shadow-btn: 0px 4px 4px #00000030, 0px 12px 12px #00000015;
   --shadow-card-info: 0px 1px 1px #00000030, 0px 3px 3px #00000015;
@@ -22,16 +22,16 @@ html{
   --bg-dark: oklch(92.5% 0.01 82);
   --bg: oklch(98.5% 0.01 82);
   --bg-light: oklch(100% 0.01 82);
-  --text: hsl(226 85% 7%);
-  --text-muted: hsl(220 26% 31%);
+  --text: hsl(0 0% 7%);
+  --text-muted: hsl(0 0% 31%);
   --highlight: hsl(220 100% 100%);
 }
 .dark{
    --bg-light: hsl(220 0% 20%);
   --bg: hsl(220 0% 10%);
   --bg-dark: hsl(0, 0%, 5%);
-  --text: hsl(226 85% 93%);
-  --text-muted: hsl(220 26% 69%); 
+  --text: hsl(0 0% 93%);
+  --text-muted: hsl(0 0% 69%); 
 }
 
 
